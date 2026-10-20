@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.45 — Restore BB 0.45 compatibility
+
+- Publish a clean repair release after an installed 0.6.44 cache was modified for BB 0.46 while the app still ran BB 0.45. Restore the project tree, god avatars, archive actions and collapsible navigation through the existing managed update, preserving plugin data.
+- Bound the supported BB/SDK ranges: this release targets BB 0.45 and the sidebar APIs preceding SDK 0.6.37. BB 0.46 removes the navigation replacement and old thread actions; compatibility work must be released separately rather than applied inside a managed cache.
+
 ## 0.6.44 — Collapsible plugin navigation
 
 - Add Show plugins / Hide plugins above the thread list. Start collapsed and remember the choice per browser, keeping New thread and other visible BB actions available.

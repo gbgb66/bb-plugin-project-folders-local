@@ -1,5 +1,7 @@
 # Projects & Sections
 
+This fork's 0.6.45 release supports **BB 0.45**, with SDK **0.6.15–0.6.36**. BB 0.46 removes sidebar APIs used here and requires a separate compatible release. Keep compatibility edits in a source checkout and publish a new version; do not migrate the managed plugin cache before the corresponding BB version is running. Updating the plugin preserves its stored groups, appearance and chat data.
+
 Projects & Sections is a BB plugin that organizes project chats into sections backed by folders on connected devices. It also provides per-place rules and chat defaults, archives, history exports, appearance controls, optional session-context filtering and opt-in prompt-cache keepalive for pinned Claude chats.
 
 Each chat has an always-visible archive button directly after its title, before the actions menu. It uses BB's standard archive action and confirmation behavior.

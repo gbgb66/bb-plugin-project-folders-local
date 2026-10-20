@@ -13,6 +13,8 @@ Resolve project IDs with `bb project list --json`, inspect groups with `bb proje
 
 ## Sections and chat status
 
+This release supports BB 0.45 / SDK >=0.6.15 <0.6.37. Verify the running BB version before changing compatibility requirements. BB 0.46 removes the navigation replacement and old sidebar thread actions. Do not modify a managed Git cache to prepare for an uninstalled BB version; keep changes in a checkout, verify them against the running version and publish a distinct release. Use `bb plugin update project-folders --yes` to repair the installed files while retaining the existing database; never remove/reinstall to fix compatibility.
+
 The `project-folders/compact-navigation` sidebar navigation provider adds Show plugins / Hide plugins above the chat list. It starts collapsed and persists in browser storage (`project-folders:plugins-collapsed`), keeping visible BB actions available. It does not disable plugins or change `sidebar.visiblePluginPanels` or panel order. The overflow menu retains hidden destinations and the host customization editor. Select it with `bb settings ui set sidebar.navigationProvider project-folders/compact-navigation` when another provider is pinned; the built-in Navigation remains the fallback.
 
 Every chat row has a visible **Archive** button after its title, before the ellipsis menu. It uses BB's sidebar archive action and host confirmation behavior, without opening the chat. The button is hidden while renaming inline.
