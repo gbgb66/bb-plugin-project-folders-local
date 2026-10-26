@@ -2004,9 +2004,7 @@ export default async function plugin(bb: BbPluginApi) {
         `history/${snapshot}/page-${String(page++).padStart(5, "0")}.json`,
         JSON.stringify(timeline, null, 2),
       );
-      cursor = timeline.timelinePage.hasOlderRows
-        ? timeline.timelinePage.olderCursor
-        : null;
+      cursor = timeline.timelinePage.olderCursor;
       if (page > 10000) throw new Error("History is too large for one export.");
       if (cursor) await new Promise((resolve) => setTimeout(resolve, 25));
     } while (cursor);

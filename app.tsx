@@ -77,7 +77,8 @@ import {
   useRealtime,
   useBbNavigate,
   experimental_useSidebarThreads,
-  experimental_useSidebarThreadActions,
+  useSdk,
+  experimental_useThreadActions,
   experimental_NewThreadComposer as NewThreadComposer,
   type PluginThreadListProps,
   type PluginNavPanelProps,
@@ -1722,7 +1723,20 @@ function ThreadRow({
   active: string | null;
   onNavigate: () => void;
 }) {
-  const a = experimental_useSidebarThreadActions();
+  const sdk = useSdk();
+  const navigate = useBbNavigate();
+  const nativeActions = experimental_useThreadActions({
+    ...thread,
+    environment: thread.environment?.id
+      ? { id: thread.environment.id, path: thread.environment.path }
+      : null,
+  });
+  const archive = nativeActions.find(
+    (entry) => entry.key === "bb--core/archive",
+  )?.action;
+  const deleteAction = nativeActions.find(
+    (entry) => entry.key === "bb--core/delete",
+  )?.action;
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -1754,7 +1768,7 @@ function ThreadRow({
     renamePending.current = true;
     setSaving(true);
     try {
-      await a.rename(thread.id, title);
+      await sdk.threads.update({ threadId: thread.id, title });
       setEditing(false);
     } catch (error) {
       setRenameError(String(error));
@@ -1812,12 +1826,12 @@ function ThreadRow({
         />
       ) : (
         <a
-          href={"#" + thread.id}
+          href={thread.href}
           data-sidebar-thread-shortcut-target=""
           data-sidebar-thread-id={thread.id}
           onClick={(e) => {
             e.preventDefault();
-            a.open(thread.id, { split: e.metaKey || e.ctrlKey });
+            navigate.toThread(thread.id, { split: e.metaKey || e.ctrlKey });
             onNavigate();
           }}
           title={thread.indicatorLabel ?? undefined}
@@ -1848,10 +1862,11 @@ function ThreadRow({
           className="pf-icon pf-thread-archive"
           title={t("В архив")}
           aria-label={`${t("В архив")}: ${thread.title || thread.titleFallback || ""}`}
+          disabled={!archive || archive.disabled}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
-            a.archive(thread.id);
+            void archive?.run();
           }}
         >
           <Icon name="Archive" />
@@ -1882,13 +1897,21 @@ function ThreadRow({
             {t("Переименовать")}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onSelect={() => void a.setPinned(thread.id, !thread.isPinned)}
+            onSelect={() =>
+              void (thread.isPinned ? sdk.threads.unpin : sdk.threads.pin)({
+                threadId: thread.id,
+              })
+            }
           >
             <Icon name="Pin" />
             {thread.isPinned ? t("Открепить") : t("Закрепить")}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onSelect={() => void a.setRead(thread.id, thread.isUnread)}
+            onSelect={() =>
+              void (
+                thread.isUnread ? sdk.threads.markRead : sdk.threads.markUnread
+              )({ threadId: thread.id })
+            }
           >
             <Icon name="Check" />
             {thread.isUnread
@@ -1906,13 +1929,17 @@ function ThreadRow({
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => a.archive(thread.id)}>
+          <DropdownMenuItem
+            disabled={!archive || archive.disabled}
+            onSelect={() => void archive?.run()}
+          >
             <Icon name="Archive" />
             {t("В архив")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
-            onSelect={() => a.requestDelete(thread.id)}
+            disabled={!deleteAction || deleteAction.disabled}
+            onSelect={() => void deleteAction?.run()}
           >
             <Icon name="Trash2" />
             {t("Удалить…")}
@@ -2220,7 +2247,7 @@ function Tree(props: PluginThreadListProps) {
   const { threads, projects, status } = experimental_useSidebarThreads();
   const environmentKey = threads.map((t) => t.environment?.id ?? "").join("|");
   useEffect(refresh, [environmentKey, refresh]);
-  const actions = experimental_useSidebarThreadActions();
+  const sdk = useSdk();
   const nav = useBbNavigate();
   const [modal, setModal] = useState<Modal | null>(null);
   const [newProject, setNewProject] = useState(false);
@@ -2591,15 +2618,20 @@ function Tree(props: PluginThreadListProps) {
           onMarkAllRead={
             folderUnread
               ? () =>
-                  markFolderThreadsRead(actions.setRead, {
-                    folderId: f.id,
-                    projectId: f.projectId,
-                    root,
-                    folders: data.folders,
-                    bindings: data.bindings,
-                    places: data.places,
-                    threads,
-                  })
+                  markFolderThreadsRead(
+                    async (threadId) => {
+                      await sdk.threads.markRead({ threadId });
+                    },
+                    {
+                      folderId: f.id,
+                      projectId: f.projectId,
+                      root,
+                      folders: data.folders,
+                      bindings: data.bindings,
+                      places: data.places,
+                      threads,
+                    },
+                  )
               : undefined
           }
           onToggle={() => toggle(f.id, folderClosed)}
@@ -2762,7 +2794,7 @@ function Tree(props: PluginThreadListProps) {
                         className="pf-icon"
                         aria-label={t("Новый чат без проекта")}
                         onClick={() => {
-                          actions.openNewThread({
+                          nav.toCompose({
                             projectId: p.id,
                             focusPrompt: true,
                           });
@@ -3084,7 +3116,7 @@ function Panel({ subPath }: PluginNavPanelProps) {
   }, [subPath, data.folders.length, data.roots.length]);
   useLanguage();
   const { threads } = experimental_useSidebarThreads();
-  const threadActions = experimental_useSidebarThreadActions();
+  const sdk = useSdk();
   const [modal, setModal] = useState<Modal | null>(null);
   const [newProject, setNewProject] = useState(false);
   const [movingProject, setMovingProject] = useState<Folder | null>(null);
@@ -3531,15 +3563,20 @@ function Panel({ subPath }: PluginNavPanelProps) {
               {folderUnread && (
                 <DropdownMenuItem
                   onSelect={() =>
-                    markFolderThreadsRead(threadActions.setRead, {
-                      folderId: f.id,
-                      projectId: f.projectId,
-                      root,
-                      folders: data.folders,
-                      bindings: data.bindings,
-                      places: data.places,
-                      threads,
-                    })
+                    markFolderThreadsRead(
+                      async (threadId) => {
+                        await sdk.threads.markRead({ threadId });
+                      },
+                      {
+                        folderId: f.id,
+                        projectId: f.projectId,
+                        root,
+                        folders: data.folders,
+                        bindings: data.bindings,
+                        places: data.places,
+                        threads,
+                      },
+                    )
                   }
                 >
                   <Icon name="Check" />

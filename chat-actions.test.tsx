@@ -1,9 +1,26 @@
 // @vitest-environment jsdom
 import { beforeAll, afterEach, expect, it } from "vitest";
 import { fireEvent, waitFor, cleanup, within } from "@testing-library/react";
-import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
+import {
+  loadPluginApp,
+  renderSlot as renderSlotBase,
+} from "@get-bb/plugin-sdk/testing/app";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { installTestMatchMedia, setCompactViewport } from "./test-match-media";
+const renderSlot: typeof renderSlotBase = (slot, props, options = {}) =>
+  renderSlotBase(slot, props, {
+    ...options,
+    sdk: {
+      threads: {
+        update: async () => ({}),
+        markRead: async () => ({}),
+        markUnread: async () => ({}),
+        pin: async () => ({}),
+        unpin: async () => ({}),
+      },
+      ...options.sdk,
+    },
+  });
 let app: Awaited<ReturnType<typeof loadPluginApp>>;
 beforeAll(async () => {
   installTestMatchMedia();
@@ -17,6 +34,10 @@ afterEach(() => {
 const thread: PluginSidebarThread = {
   id: "t1",
   projectId: "p1",
+  href: "/threads/t1",
+  status: "idle",
+  archivedAt: null,
+  pinnedAt: null,
   title: "Example chat",
   titleFallback: null,
   parentThreadId: null,
@@ -86,6 +107,7 @@ function mount(failMove = false) {
 }
 it("archives the selected root or section chat from its title-side button without opening it", async () => {
   let navigations = 0;
+  const archives: string[] = [];
   const inSection = {
     ...thread,
     id: "t2",
@@ -98,6 +120,20 @@ it("archives the selected root or section chat from its title-side button withou
     { activeThreadId: null, onNavigate: () => navigations++ },
     {
       sidebarThreads: { threads: [thread, inSection], projects: [] },
+      threadActions: (target) => [
+        {
+          key: "bb--core/archive",
+          pluginId: "bb--core",
+          group: "lifecycle",
+          action: {
+            label: "Archive",
+            icon: "Archive",
+            run: async () => {
+              archives.push(target.id);
+            },
+          },
+        },
+      ],
       rpc: {
         list: () => ({
           folders: [folder],
@@ -119,14 +155,11 @@ it("archives the selected root or section chat from its title-side button withou
     expect(archive.closest("a")).toBeNull();
     fireEvent.click(archive);
   }
-  expect(view.inspection.sidebarActionCalls).toEqual([
-    { method: "archive", threadId: "t1" },
-    { method: "archive", threadId: "t2" },
-  ]);
+  expect(archives).toEqual(["t1", "t2"]);
   expect(navigations).toBe(0);
   fireEvent.click(view.getByRole("link", { name: "Example chat" }));
-  expect(view.inspection.sidebarActionCalls.at(-1)).toEqual({
-    method: "open",
+  expect(view.inspection.navigateCalls.at(-1)).toEqual({
+    method: "toThread",
     threadId: "t1",
     options: { split: false },
   });
@@ -330,13 +363,9 @@ it("saves a renamed title through the native BB action", async () => {
   fireEvent.change(input, { target: { value: "Updated title" } });
   fireEvent.keyDown(input, { key: "Enter" });
   await waitFor(() =>
-    expect(JSON.stringify(view.inspection.sidebarActionCalls)).toContain(
-      "Updated title",
-    ),
+    expect(JSON.stringify(view.inspection.sdkCalls)).toContain("Updated title"),
   );
-  expect(JSON.stringify(view.inspection.sidebarActionCalls)).toContain(
-    "rename",
-  );
+  expect(JSON.stringify(view.inspection.sdkCalls)).toContain("threads.update");
   view.lifecycle.unmount();
 });
 it("reports a rejected drop without opening the destination dialog", async () => {
@@ -892,11 +921,14 @@ it("marks unread subtree chats read and skips archived and pending", async () =>
     await view.findByRole("menuitem", { name: "Mark all as read" }),
   );
   await waitFor(() => {
-    const reads = view.inspection.sidebarActionCalls.filter(
-      (call) => call.method === "setRead",
+    const reads = view.inspection.sdkCalls.filter(
+      (call) => call.method === "threads.markRead",
     );
-    expect(reads.map((call) => call.threadId).sort()).toEqual(["t1", "t2"]);
-    expect(reads.every((call) => call.read === true)).toBe(true);
+    expect(reads.map((call) => call.args[0].threadId).sort()).toEqual([
+      "t1",
+      "t2",
+    ]);
+    expect(reads).toHaveLength(2);
   });
   view.lifecycle.unmount();
 });
@@ -929,10 +961,23 @@ it("marks every unread project chat from the project root menu", async () => {
     await view.findByRole("menuitem", { name: "Mark all as read" }),
   );
   await waitFor(() => {
-    const reads = view.inspection.sidebarActionCalls.filter(
-      (call) => call.method === "setRead",
+    const reads = view.inspection.sdkCalls.filter(
+      (call) => call.method === "threads.markRead",
     );
-    expect(reads.map((call) => call.threadId).sort()).toEqual(["t1", "t2"]);
+    expect(reads.map((call) => call.args[0].threadId).sort()).toEqual([
+      "t1",
+      "t2",
+    ]);
   });
+  view.lifecycle.unmount();
+});
+
+it("disables archive and delete when the host does not provide lifecycle actions", async () => {
+  const view = mount();
+  const archive = await view.findByRole("button", { name: "Archive: Example chat" });
+  expect(archive.disabled).toBe(true);
+  fireEvent.contextMenu(await view.findByText("Example chat"));
+  expect((await view.findByRole("menuitem", { name: "Delete…" })).getAttribute("data-disabled")).not.toBeNull();
+  expect(view.inspection.sdkCalls.some((call) => call.method === "threads.delete" || call.method === "threads.archive")).toBe(false);
   view.lifecycle.unmount();
 });

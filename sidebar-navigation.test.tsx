@@ -27,7 +27,7 @@ const items: ExperimentalSidebarNavigationItem[] = [
     isLoading: false,
     pluginId: null,
     shortcut: null,
-    experimental_Accessory: null,
+    badge: null,
   },
   {
     id: "__bb__/extensions",
@@ -39,7 +39,7 @@ const items: ExperimentalSidebarNavigationItem[] = [
     isLoading: false,
     pluginId: null,
     shortcut: null,
-    experimental_Accessory: null,
+    badge: null,
   },
   ...["Zeus", "Athena", "Hidden"].map((label) => ({
     id: `${label.toLowerCase()}/panel`,
@@ -59,7 +59,7 @@ const items: ExperimentalSidebarNavigationItem[] = [
     isLoading: false,
     pluginId: label.toLowerCase(),
     shortcut: null,
-    experimental_Accessory: null,
+    badge: null,
   })),
 ];
 function mount(isCompactViewport = false) {
@@ -78,8 +78,8 @@ it("collapses plugin rows by default while keeping New thread and Plugins reacha
   fireEvent.click(view.getByRole("button", { name: "New thread" }));
   fireEvent.click(view.getByRole("button", { name: "Plugins" }));
   expect(view.inspection.sidebarNavigationCalls).toEqual([
-    { method: "activate", itemId: "__bb__/new-thread", openInSplit: false },
-    { method: "activate", itemId: "__bb__/extensions", openInSplit: false },
+    { method: "activate", itemId: "__bb__/new-thread", target: "current" },
+    { method: "activate", itemId: "__bb__/extensions", target: "current" },
   ]);
 });
 it("restores the original visible items and host activation after expanding, and remembers the toggle", () => {
@@ -95,7 +95,7 @@ it("restores the original visible items and host activation after expanding, and
   expect(view.queryByRole("button", { name: "Hidden" })).toBeNull();
   fireEvent.click(zeus, { metaKey: true });
   expect(view.inspection.sidebarNavigationCalls).toEqual([
-    { method: "activate", itemId: "zeus/panel", openInSplit: true },
+    { method: "activate", itemId: "zeus/panel", target: "split" },
   ]);
   view.lifecycle.unmount();
   const reopened = mount(true);
@@ -123,7 +123,7 @@ it("keeps hidden items and the native customization editor accessible when colla
     await view.findByRole("menuitem", { name: "Customize menu" }),
   );
   expect(view.inspection.sidebarNavigationCalls).toEqual([
-    { method: "activate", itemId: "hidden/panel", openInSplit: false },
+    { method: "activate", itemId: "hidden/panel", target: "current" },
     { method: "openCustomize" },
   ]);
 });

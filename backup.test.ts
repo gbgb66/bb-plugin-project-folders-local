@@ -1,3 +1,4 @@
+import manifest from "./package.json";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -133,7 +134,7 @@ describe("full backup export and import", () => {
       const exported = parseBackup(await call("backup_export", null));
       expect(exported.kind).toBe(BACKUP_KIND);
       expect(exported.version).toBe(1);
-      expect(exported.pluginVersion).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(exported.pluginVersion).toBe(manifest.version);
       expect(exported.settings).toEqual({});
       for (const table of DURABLE_TABLES)
         expect(exported.tables[table].length).toBeGreaterThan(0);

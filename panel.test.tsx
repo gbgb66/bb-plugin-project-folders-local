@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
 import { beforeAll, afterEach, expect, it } from "vitest";
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
-import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
+import {
+  loadPluginApp,
+  renderSlot as renderSlotBase,
+} from "@get-bb/plugin-sdk/testing/app";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { installTestMatchMedia, setCompactViewport } from "./test-match-media";
+const renderSlot: typeof renderSlotBase = (slot, props, options = {}) =>
+  renderSlotBase(slot, props, {
+    ...options,
+    sdk: { threads: { markRead: async () => ({}) }, ...options.sdk },
+  });
 let app: Awaited<ReturnType<typeof loadPluginApp>>;
 beforeAll(async () => {
   installTestMatchMedia();
@@ -51,7 +59,11 @@ it("shows the selected section details with allowed actions", async () => {
   expect(view.baseElement.textContent).toContain("New section");
   expect(view.baseElement.textContent).toContain("Rules");
   const more = await view.findByRole("button", { name: "More actions" });
-  fireEvent.pointerDown(more, { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.pointerDown(more, {
+    button: 0,
+    ctrlKey: false,
+    pointerType: "mouse",
+  });
   expect(await view.findByRole("menuitem", { name: "Delete" })).toBeTruthy();
   view.lifecycle.unmount();
 });
@@ -76,9 +88,7 @@ it("switches the section card between rules, provider and session blocks", async
   await view.findByRole("heading", { name: /AGENTS.md rules/ });
   fireEvent.click(within(nav).getByRole("tab", { name: "Provider" }));
   await view.findByRole("heading", { name: /Provider, model and agent/ });
-  expect(
-    view.queryByRole("heading", { name: /AGENTS.md rules/ }),
-  ).toBeNull();
+  expect(view.queryByRole("heading", { name: /AGENTS.md rules/ })).toBeNull();
   view.lifecycle.unmount();
 });
 
@@ -149,7 +159,11 @@ it("opens the working copies dialog from the root details", async () => {
   await view.findAllByText("Project");
   view.getAllByText("Project")[0].click();
   const more = await view.findByRole("button", { name: "More actions" });
-  fireEvent.pointerDown(more, { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.pointerDown(more, {
+    button: 0,
+    ctrlKey: false,
+    pointerType: "mouse",
+  });
   const copiesButton = await view.findByRole("menuitem", {
     name: /Working copies/,
   });
@@ -381,7 +395,11 @@ it("loads AGENTS.md and CLAUDE.md in the rules dialog Own file tab", async () =>
   );
   await view.findByText("Project");
   const rowMore = await view.findByRole("button", { name: "Actions: Section" });
-  fireEvent.pointerDown(rowMore, { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.pointerDown(rowMore, {
+    button: 0,
+    ctrlKey: false,
+    pointerType: "mouse",
+  });
   fireEvent.click(await view.findByRole("menuitem", { name: "Rules" }));
   const dialog = await view.findByRole("dialog");
   await within(dialog).findByRole("tab", { name: "Own file" });
@@ -394,7 +412,9 @@ it("loads AGENTS.md and CLAUDE.md in the rules dialog Own file tab", async () =>
   ).toBe("dialog agents");
   expect(
     (
-      within(dialog).getByRole("textbox", { name: "CLAUDE.md" }) as HTMLTextAreaElement
+      within(dialog).getByRole("textbox", {
+        name: "CLAUDE.md",
+      }) as HTMLTextAreaElement
     ).value,
   ).toBe("dialog claude");
   fireEvent.click(within(dialog).getByRole("tab", { name: "Custom template" }));
@@ -508,7 +528,11 @@ it("hands a copy to the folder picker and moves the files there", async () => {
   await view.findAllByText("Project");
   view.getAllByText("Project")[0].click();
   const more = await view.findByRole("button", { name: "More actions" });
-  fireEvent.pointerDown(more, { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.pointerDown(more, {
+    button: 0,
+    ctrlKey: false,
+    pointerType: "mouse",
+  });
   (await view.findByRole("menuitem", { name: /Working copies/ })).click();
   // Each copy shows its path read-only; the folder button opens the picker.
   const pickers = await view.findAllByRole("button", { name: /Choose folder/ });
@@ -643,8 +667,20 @@ it("lists the plugin settings sections in the tree sidebar and opens them", asyn
 
 it("offers Rules on a third-level section and not on a group", async () => {
   const l1 = { ...root, id: "f1", parentId: null, path: "/work/a", name: "L1" };
-  const l2 = { ...root, id: "f2", parentId: "f1", path: "/work/a/b", name: "L2" };
-  const l3 = { ...root, id: "f3", parentId: "f2", path: "/work/a/b/c", name: "L3" };
+  const l2 = {
+    ...root,
+    id: "f2",
+    parentId: "f1",
+    path: "/work/a/b",
+    name: "L2",
+  };
+  const l3 = {
+    ...root,
+    id: "f3",
+    parentId: "f2",
+    path: "/work/a/b/c",
+    name: "L3",
+  };
   const group = {
     ...root,
     id: "g1",
@@ -724,8 +760,14 @@ it("shows a group as a folderless card with group actions", async () => {
   await view.findByText(/creates no folder/);
   const card = view.baseElement.querySelector(".pf-details")!;
   const more = await view.findByRole("button", { name: "More actions" });
-  fireEvent.pointerDown(more, { button: 0, ctrlKey: false, pointerType: "mouse" });
-  expect(await view.findByRole("menuitem", { name: "Delete group" })).toBeTruthy();
+  fireEvent.pointerDown(more, {
+    button: 0,
+    ctrlKey: false,
+    pointerType: "mouse",
+  });
+  expect(
+    await view.findByRole("menuitem", { name: "Delete group" }),
+  ).toBeTruthy();
   expect(card.textContent).not.toContain("Rules");
   expect(card.textContent).not.toContain("New chat");
   view.lifecycle.unmount();
@@ -905,8 +947,14 @@ it("keeps appearance, rules, change path and move to group on the Actions menu",
   const view = renderSlot(app.navPanels[0]!, { subPath: "" }, { rpc });
   await view.findByText("Project");
   const rowMore = await view.findByRole("button", { name: "Actions: Section" });
-  fireEvent.pointerDown(rowMore, { button: 0, ctrlKey: false, pointerType: "mouse" });
-  expect(await view.findByRole("menuitem", { name: "Appearance" })).toBeTruthy();
+  fireEvent.pointerDown(rowMore, {
+    button: 0,
+    ctrlKey: false,
+    pointerType: "mouse",
+  });
+  expect(
+    await view.findByRole("menuitem", { name: "Appearance" }),
+  ).toBeTruthy();
   expect(view.getByRole("menuitem", { name: "Rules" })).toBeTruthy();
   expect(view.getByRole("menuitem", { name: "Change path" })).toBeTruthy();
   expect(view.queryByRole("menuitem", { name: "Mark all as read" })).toBeNull();
@@ -971,13 +1019,18 @@ it("marks unread section chats read from the Panel Actions menu", async () => {
     ctrlKey: false,
     pointerType: "mouse",
   });
-  fireEvent.click(await view.findByRole("menuitem", { name: "Mark all as read" }));
+  fireEvent.click(
+    await view.findByRole("menuitem", { name: "Mark all as read" }),
+  );
   await waitFor(() => {
-    const reads = view.inspection.sidebarActionCalls.filter(
-      (call) => call.method === "setRead",
+    const reads = view.inspection.sdkCalls.filter(
+      (call) => call.method === "threads.markRead",
     );
     expect(reads).toEqual([
-      expect.objectContaining({ method: "setRead", threadId: "t1", read: true }),
+      expect.objectContaining({
+        method: "threads.markRead",
+        args: [{ threadId: "t1" }],
+      }),
     ]);
   });
   view.lifecycle.unmount();

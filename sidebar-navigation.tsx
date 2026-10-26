@@ -29,7 +29,6 @@ function NavigationRow({ item }: { item: ExperimentalSidebarNavigationItem }) {
     experimental_useSidebarNavigation();
   const { splitProps } = experimental_useSidebarNavigationSplit(item.id);
   const [menuOpen, setMenuOpen] = useState(false);
-  const Accessory = item.experimental_Accessory;
   return (
     <div
       className={
@@ -51,7 +50,7 @@ function NavigationRow({ item }: { item: ExperimentalSidebarNavigationItem }) {
         {...splitProps}
         onClick={(event) =>
           actions.activate(item.id, {
-            openInSplit: event.metaKey || event.ctrlKey,
+            target: event.metaKey || event.ctrlKey ? "split" : "current",
           })
         }
       >
@@ -61,9 +60,9 @@ function NavigationRow({ item }: { item: ExperimentalSidebarNavigationItem }) {
           <kbd>{item.shortcut.label}</kbd>
         )}
       </button>
-      {Accessory && (
-        <span className="pf-navigation-accessory">
-          <Accessory />
+      {item.badge && (
+        <span className="pf-navigation-accessory" aria-label={item.badge.label}>
+          {item.badge.count ?? item.badge.text ?? item.badge.label}
         </span>
       )}
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
@@ -161,7 +160,10 @@ export function CompactSidebarNavigation() {
                 disabled={item.isDisabled || item.isLoading}
                 onSelect={(event) =>
                   actions.activate(item.id, {
-                    openInSplit: "metaKey" in event && Boolean(event.metaKey),
+                    target:
+                      "metaKey" in event && Boolean(event.metaKey)
+                        ? "split"
+                        : "current",
                   })
                 }
               >

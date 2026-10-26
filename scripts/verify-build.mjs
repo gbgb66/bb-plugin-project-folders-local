@@ -7,7 +7,7 @@ import manifest from "../package.json" with { type: "json" };
 const require = createRequire(import.meta.url);
 const plugin = require("../dist/server.js").default;
 const host = createFakePluginHost({
-  pluginId: "project-folders",
+  pluginId: "project-folders-local",
   agentSkillIds: ["project-folders"],
   sdk: {
     projects: {
@@ -56,6 +56,7 @@ try {
       ),
     );
     assert.equal(metadata.pluginVersion, manifest.version);
+    assert.equal(metadata.pluginId, "project-folders-local");
   }
   const css = readFileSync(new URL("../dist/app.css", import.meta.url), "utf8");
   for (const color of ["green", "red"]) {

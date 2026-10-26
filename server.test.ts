@@ -156,7 +156,6 @@ describe("project folder boundaries", () => {
       h.harness.inspection.sdk.stub("threads.timeline", async (args) => ({
         rows: [],
         timelinePage: {
-          hasOlderRows: !args.beforeAnchorId,
           olderCursor: args.beforeAnchorId
             ? null
             : { anchorId: "r1", anchorSeq: 2 },
@@ -2506,7 +2505,6 @@ describe("background history export", () => {
       maxSeq: revision,
       rows: [{ id: args.beforeAnchorId ? "old" : "new" }],
       timelinePage: {
-        hasOlderRows: !args.beforeAnchorId,
         olderCursor: args.beforeAnchorId
           ? null
           : { anchorId: "old", anchorSeq: 2 },

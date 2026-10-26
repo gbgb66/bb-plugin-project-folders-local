@@ -11,6 +11,7 @@ import {
   hasModelPin,
   machineLabel,
   normalizeExecution,
+  REASONING_LEVELS,
   seedMachineId,
   type AgentCatalog,
   type EnvironmentMode,
@@ -247,7 +248,9 @@ export function ExecutionEditor({
             patch({
               providerId: value.providerId,
               model: value.model,
-              reasoningLevel: value.reasoningLevel,
+              reasoningLevel: REASONING_LEVELS.find(
+                (level) => level === value.reasoningLevel,
+              ),
               serviceTier:
                 value.serviceTier === "default" || value.serviceTier === "fast"
                   ? value.serviceTier

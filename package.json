@@ -1,13 +1,13 @@
 {
-  "name": "bb-plugin-project-folders",
-  "version": "0.6.45",
+  "name": "bb-plugin-project-folders-local",
+  "version": "0.6.46-local.1",
   "type": "module",
   "engines": {
-    "bb": ">=0.45.0 <0.46.0",
-    "bbPluginSdk": ">=0.6.15 <0.6.37"
+    "bb": ">=0.47.1 <0.48.0",
+    "bbPluginSdk": ">=0.6.79 <0.7.0"
   },
   "bb": {
-    "name": "Projects & Sections",
+    "name": "Проекты и разделы · локальная версия",
     "description": "Drag and group BB projects with crisp god symbols, folder-backed sections, and live thread status indicators.",
     "branding": {
       "icon": "Folder"
@@ -24,7 +24,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@get-bb/plugin-sdk": "0.6.15",
+    "@get-bb/plugin-sdk": "0.6.79",
     "@pierre/diffs": "^1.2.9",
     "@radix-ui/react-alert-dialog": "^1.1.19",
     "@radix-ui/react-context-menu": "^2.3.3",
