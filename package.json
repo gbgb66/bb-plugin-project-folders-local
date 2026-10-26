@@ -1,14 +1,14 @@
 {
   "name": "bb-plugin-project-folders-local",
-  "version": "0.6.46-local.1",
+  "version": "0.7.0",
   "type": "module",
   "engines": {
     "bb": ">=0.47.1 <0.48.0",
     "bbPluginSdk": ">=0.6.79 <0.7.0"
   },
   "bb": {
-    "name": "Проекты и разделы · локальная версия",
-    "description": "Drag and group BB projects with crisp god symbols, folder-backed sections, and live thread status indicators.",
+    "name": "Проекты и разделы · Олимп",
+    "description": "Наше дерево проектов и разделов BB: группы, чаты, значки богов и статусы работы.",
     "branding": {
       "icon": "Folder"
     },
@@ -56,7 +56,7 @@
     "vaul": "^1.1.2",
     "vitest": "^5.0.0"
   },
-  "description": "Real project sections, per-folder chats and restorable archives for BB. Multi-language workspace organization with 11 locales.",
+  "description": "Independently maintained Projects & Sections for BB, with project groups, folder sections and live thread status.",
   "keywords": [
     "bb",
     "bb-plugin",
@@ -71,16 +71,24 @@
   "author": "Kirill Vechkasov",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbgb66/bb-plugin-project-folders.git"
+    "url": "git+https://github.com/gbgb66/bb-plugin-project-folders-local.git"
   },
-  "homepage": "https://github.com/gbgb66/bb-plugin-project-folders",
+  "homepage": "https://github.com/gbgb66/bb-plugin-project-folders-local",
   "bugs": {
-    "url": "https://github.com/gbgb66/bb-plugin-project-folders/issues"
+    "url": "https://github.com/gbgb66/bb-plugin-project-folders-local/issues"
   },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build": "bb plugin build",
-    "verify:build": "node scripts/verify-build.mjs"
-  }
+    "verify:build": "node scripts/verify-build.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run verify:build"
+  },
+  "private": true,
+  "contributors": [
+    {
+      "name": "gbgb66",
+      "url": "https://github.com/gbgb66"
+    }
+  ]
 }

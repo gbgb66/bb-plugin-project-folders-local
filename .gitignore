@@ -2,3 +2,16 @@ dist/
 node_modules/
 .bb/
 .gitnexus/
+
+# Local state and backups never belong in the source repository.
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bundle
+backups/
+release-artifacts/

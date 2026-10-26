@@ -1,3 +1,19 @@
+# Our releases
+
+## 0.7.0 — 2026-10-26
+
+- Independent private repository and release history under gbgb66.
+- Stable plugin ID project-folders-local and CLI bb project-folders.
+- BB 0.47.1 / SDK 0.6.79 compatibility: thread actions, navigation, badges,
+  model reasoning values and complete history pagination.
+- Preserved project groups, order, god icons and all existing durable data.
+- Permanent checkout, maintenance instructions, CI, backup and rollback guide.
+- TypeScript, 340 tests and built artifact checks pass locally.
+
+---
+
+# Inherited changelog
+
 # Changelog
 
 ## 0.6.45 — Restore BB 0.45 compatibility

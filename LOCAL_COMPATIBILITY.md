@@ -1,7 +1,7 @@
 # Local BB 0.47 compatibility repair
 
 Based on upstream `b063411978f9e37471a7bd1fc0657510e5c384d1`, version 0.6.45.
-Local version: 0.6.46-local.1. Host: BB 0.47.1, SDK 0.6.79.
+Initial repair: 0.6.46-local.1; maintained release: 0.7.0. Host: BB 0.47.1, SDK 0.6.79.
 
 The managed release refuses BB 0.47.1 and imports the removed
 `experimental_useSidebarThreadActions` frontend hook.
@@ -26,3 +26,7 @@ future upgrades require checking compatibility and switching source deliberately
 
 Validation: `npm run typecheck`, `npm test`, `bb plugin build`,
 `npm run verify:build`, followed by live plugin status and read-only RPC checks.
+
+Permanent checkout: `/Users/iv/bb/plugins/bb-plugin-project-folders-local`.
+Own repository: https://github.com/gbgb66/bb-plugin-project-folders-local
+See [MAINTENANCE.md](MAINTENANCE.md) for independent maintenance and rollback.

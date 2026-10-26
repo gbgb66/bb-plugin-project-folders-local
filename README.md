@@ -1,57 +1,69 @@
-# Projects & Sections
+# Проекты и разделы · Олимп
 
-This fork's 0.6.45 release supports **BB 0.45**, with SDK **0.6.15–0.6.36**. BB 0.46 removes sidebar APIs used here and requires a separate compatible release. Keep compatibility edits in a source checkout and publish a new version; do not migrate the managed plugin cache before the corresponding BB version is running. Updating the plugin preserves its stored groups, appearance and chat data.
+Наша независимая версия Projects & Sections для BB. Репозиторий и выпуски
+поддерживаем в аккаунте [gbgb66](https://github.com/gbgb66/bb-plugin-project-folders-local).
+Текущая версия — **0.7.0**, проверена с **BB 0.47.1 / SDK 0.6.79**.
 
-Projects & Sections is a BB plugin that organizes project chats into sections backed by folders on connected devices. It also provides per-place rules and chat defaults, archives, history exports, appearance controls, optional session-context filtering and opt-in prompt-cache keepalive for pinned Claude chats.
+## Что работает
 
-Each chat has an always-visible archive button directly after its title, before the actions menu. It uses BB's standard archive action and confirmation behavior.
+- Дерево проектов, папок и чатов; группы «Олимп», «ТРОСТИЛЕН» и любые свои.
+- Значки богов, цветные статусы работы и меню действий с чатами.
+- Разделы с рабочими папками, правилами AGENTS.md и настройками новых чатов.
+- Архивирование, восстановление и экспорт данных плагина.
 
-The sidebar navigation has **Show plugins / Hide plugins** to free space for chats. Plugin rows start collapsed and remember your choice in this browser. New thread and other visible BB actions stay available; the overflow menu retains hidden destinations and the native menu editor. Existing panel visibility and ordering are preserved. Select **Collapsible plugins** under Settings → Appearance → Navigation if another navigation provider is pinned.
+## Установленная версия
 
-This fork adds a status indicator beside every chat: a **spinning yellow ring** while working or waiting, **green** when an answer is ready, and **red** on an execution or queued-send error. A chat with no result yet stays neutral. Hover the indicator for the status; opening or reading a finished chat keeps it green.
-
-Replace a project's folder icon with a round **god symbol**: Zeus, Neptune, Hermes, Athena, Hephaestus or Prometheus. Select it in **Appearance → Icon → Choose → God avatars**, or run `bb project-folders project-avatar <project-id> <avatar-id> --json`. List avatar IDs with `bb project-folders avatars --json`; pass `-` as the avatar ID to return to the inherited icon. Icon choices are saved with the project's appearance, including backups. The images are bundled in the plugin and work without an external image host.
-
-Drag a project heading or its icon to reorder gods within a group or drop it on another group. The **Outside groups** drop area returns it to the top level. Project menus also offer **Move to group**, **Move up** and **Move down**, including keyboard and touch use. Group member order is remembered; a manual top-level reorder switches the project/section sorting preference to manual. Only the place in the tree changes.
-
-Create a **project group** such as “Олимп” above existing BB projects. Click **New project group** in the sidebar or management tree, enter its name and select the projects. The group’s menu lets you rename it or change its members. **Dissolve group** returns its projects to the top level after confirmation. Project IDs, chats, files, working paths and rules stay intact; each project belongs to at most one group. Groups can be collapsed and are included in plugin backups.
+Постоянная рабочая папка: `/Users/iv/bb/plugins/bb-plugin-project-folders-local`.
+ID плагина: `project-folders-local`. Команды остались прежними:
 
 ```sh
+bb project-folders list --json
 bb project-folders project-groups --json
-bb project-folders project-group-create "Олимп" <neptune-project-id> <zeus-project-id> --json
-bb project-folders project-group-place <project-id> <group-id> --json
-bb project-folders project-group-place <project-id> - --json
+bb plugin logs project-folders-local -n 30
 ```
 
-## Install
+База находится отдельно от кода:
+`/Users/iv/.bb/plugins/project-folders-local/data.db`.
+Исходный плагин `project-folders` отключён; его данные сохранены.
+
+## Новая установка
+
+Для новой машины с BB и доступом к нашему приватному репозиторию:
 
 ```sh
-bb plugin install https://github.com/gbgb66/bb-plugin-project-folders.git --yes
+git clone https://github.com/gbgb66/bb-plugin-project-folders-local.git
+cd bb-plugin-project-folders-local
+npm ci
+npm run check
+bb plugin install path:.
+bb settings ui set sidebar.threadListProvider project-folders-local/tree
+bb settings ui set sidebar.navigationProvider project-folders-local/compact-navigation
 ```
 
-In BB, choose Projects & Sections as the sidebar thread list if it is not selected automatically. Open the management page to create a project.
+На существующей машине не удаляйте плагин для обновления: правила
+обновления и отката находятся в [MAINTENANCE.md](MAINTENANCE.md).
 
-This fork keeps the original `project-folders` plugin ID. If the original is already installed, export its full backup with `bb project-folders backup > project-folders-backup.json` before switching installations, then import that file with `bb project-folders restore project-folders-backup.json`. Removing a plugin deletes its stored settings and section metadata; it does not replace the BB chat database. Keep the backup until the restored tree has been checked.
+## Разработка и выпуски
 
-Before removing the original, check that the export includes `pluginVersion`. The original built 0.6.37 can omit this field; keep the raw file and add the confirmed original version to a copy before restoring. This fork fixes subsequent exports by embedding its version in the built server.
+```sh
+npm run check
+```
 
-Developer checks: `npm run typecheck`, `npm test`, `npm run build`, then `npm run verify:build`. The last command loads the built server, checks its exported version and a full backup round-trip, and checks the compiled indicator colors.
+Команда проверяет типы, все тесты, сборку и собранные артефакты.
+Плагин загружается из нашей локальной папки; изменения прежних авторов
+автоматически не устанавливаются. Рабочая версия зависит от BB и его SDK,
+но не от доступности или новых выпусков исходного репозитория.
 
-## Documentation
+[Обслуживание и откат](MAINTENANCE.md) ·
+[Исправление совместимости](LOCAL_COMPATIBILITY.md) ·
+[Архитектура](docs/architecture.md) ·
+[API](docs/api.md) ·
+[Подробное историческое руководство](README.ru.md)
 
-- [Overview](docs/overview.md) — purpose, stack and starting points.
-- [Architecture](docs/architecture.md) — runtime parts and BB integration.
-- [Features](docs/features/project-tree.md) — user-facing capabilities.
-- [Chat list](docs/features/chat-list.md) · [Starting chats in sections](docs/features/section-chats.md) · [Agent rules](docs/features/agent-rules.md)
-- [Execution defaults](docs/features/execution-settings.md) · [Session context](docs/features/session-context.md) · [Appearance](docs/features/appearance-settings.md)
-- [Prompt cache keepalive](docs/features/cache-keepalive.md)
-- [Archive and restore](docs/features/archive-and-restore.md) · [Device copies and moves](docs/features/devices-and-moves.md) · [Chat history export](docs/features/chat-history-export.md) · [Language](docs/features/language.md)
-- [API](docs/api.md) — RPC, host operations and CLI commands.
-- [Data model](docs/data-model.md) — plugin-owned storage.
-- [Deployment](docs/deployment.md) — installation and development commands.
-- [Gotchas](docs/gotchas.md) — constraints and failure behavior.
-- [Decisions](docs/decisions.md) — implementation choices supported by code and history.
+## Происхождение и лицензия
 
-The interface is available in English, Russian, Spanish, French, German, Portuguese, Simplified Chinese, Japanese, Korean, Hindi and Arabic (`i18n.tsx:13-37`).
-
-See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Основано на версии 0.6.45 из
+[gbgb66/bb-plugin-project-folders](https://github.com/gbgb66/bb-plugin-project-folders),
+исходный автор — Kirill Vechkasov
+([VKirill](https://github.com/VKirill/bb-plugin-project-folders)).
+Сохранены история, [MIT лицензия](LICENSE) и [уведомления о зависимостях](THIRD_PARTY_NOTICES.md).

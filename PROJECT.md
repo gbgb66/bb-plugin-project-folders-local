@@ -16,8 +16,8 @@ sources:
 ---
 # Identity
 
-- BB plugin package: `bb-plugin-project-folders`; product name: Projects & Sections (`package.json:2-17`).
-- TypeScript ES module; BB `>=0.43.3`; SDK `>=0.4.84` (`package.json:4-7`).
+- BB plugin package: `bb-plugin-project-folders-local`; product name: Projects & Sections (`package.json:2-17`).
+- TypeScript ES module; BB `>=0.47.1 <0.48.0`; SDK `>=0.6.79 <0.7.0` (`package.json:4-7`).
 - Plugin entries: `server.ts`, `app.tsx`, `host.ts` (`package.json:9-18`).
 - License: MIT (`package.json:70`).
 
