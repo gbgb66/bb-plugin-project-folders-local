@@ -1,5 +1,9 @@
 // English fallback and Russian translation catalog. User content is never translated.
 export const english = {
+  "Развернуть дочерние чаты": "Expand child chats",
+  "Свернуть дочерние чаты": "Collapse child chats",
+  "Дочерние чаты": "Child chats",
+
   "Показать плагины": "Show plugins",
   "Скрыть плагины": "Hide plugins",
   "Другие плагины": "More plugins",

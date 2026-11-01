@@ -2197,3 +2197,25 @@
 .pf-hidden > :first-child {
   opacity: 0.55;
 }
+
+/* Parent/child chats share existing folder indentation and remain independently actionable. */
+.pf-thread-children {
+  margin-inline-start: var(--pf-indent, 8px);
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--border);
+}
+.pf-thread-toggle {
+  width: auto;
+  min-width: 28px;
+  gap: 2px;
+  padding-inline: 3px;
+}
+.pf-thread-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+.pf-thread-count {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

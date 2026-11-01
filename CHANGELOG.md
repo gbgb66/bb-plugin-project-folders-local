@@ -1,5 +1,15 @@
 # Our releases
 
+## 0.7.1 — 2026-11-02
+
+- Child chats now nest under their parent within the same project section.
+- New branches start collapsed; disclosure controls show descendant counts.
+- Explicit expansion/collapse survives reload; selected descendants reveal ancestors.
+- Family activity keeps working/unread descendants visible without altering chat metadata.
+- Missing/archived parents and corrupt cycles retain chats without duplicate rows.
+- Existing groups, avatars, archive/move menus and durable database are preserved.
+- No database migration; per-browser state uses project-folders:collapsed-threads.
+
 ## 0.7.0 — 2026-10-26
 
 - Independent private repository and release history under gbgb66.

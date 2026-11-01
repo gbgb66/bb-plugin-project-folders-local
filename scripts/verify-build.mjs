@@ -67,6 +67,8 @@ try {
   assert.ok(css.includes("@keyframes pf-status-spin"));
   assert.ok(css.includes("prefers-reduced-motion"));
   assert.ok(css.includes(".pf-project-group"));
+  assert.ok(css.includes(".pf-thread-children"));
+  assert.ok(css.includes(".pf-thread-toggle"));
   assert.ok(css.includes(".pf-god-avatar"));
   const images = JSON.parse(
     readFileSync(
@@ -78,6 +80,7 @@ try {
     new URL("../dist/app.js", import.meta.url),
     "utf8",
   );
+  assert.ok(appJs.includes("project-folders:collapsed-threads"));
   assert.equal(Object.keys(images).length, 6);
   for (const [id, src] of Object.entries(images)) {
     const svg = readFileSync(

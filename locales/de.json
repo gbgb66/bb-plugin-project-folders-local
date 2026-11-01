@@ -443,5 +443,8 @@
   "Скрыть плагины": "Plugins ausblenden",
   "Другие плагины": "Weitere Plugins",
   "Настроить меню": "Menü anpassen",
-  "Сворачиваемые плагины": "Einklappbare Plugins"
+  "Сворачиваемые плагины": "Einklappbare Plugins",
+  "Развернуть дочерние чаты": "Untergeordnete Chats aufklappen",
+  "Свернуть дочерние чаты": "Untergeordnete Chats einklappen",
+  "Дочерние чаты": "Untergeordnete Chats"
 }

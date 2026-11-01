@@ -1,6 +1,12 @@
 import { FolderBrowser } from "./folder-browser";
 import { ThreadSectionLabel } from "./thread-section-label";
 import { ThreadStatusIndicator } from "./thread-status-indicator";
+import {
+  buildThreadForest,
+  threadAncestors,
+  THREAD_COLLAPSE_KEY,
+  type ThreadBranch,
+} from "./thread-tree";
 import { CompactSidebarNavigation } from "./sidebar-navigation";
 import { GroupedProjects } from "./project-groups-ui";
 import { ProjectDragHandle, ProjectMoveMenu } from "./project-moves-ui";
@@ -1712,7 +1718,16 @@ function ThreadRow({
   onUnplace,
   worksIn,
   onDrag,
+  branch,
 }: {
+  branch?: {
+    count: number;
+    collapsed: boolean;
+    controls: string;
+    onToggle: () => void;
+    statusThread: PluginSidebarThread;
+    unread: boolean;
+  };
   onMove: (thread: PluginSidebarThread) => void;
   /** Present while the chat is filed somewhere it does not work. */
   onUnplace?: () => void;
@@ -1801,7 +1816,26 @@ function ThreadRow({
         setMenuOpen(true);
       }}
     >
-      <ThreadStatusIndicator thread={thread} />
+      {branch && branch.count > 0 && (
+        <button
+          type="button"
+          className="pf-icon pf-thread-toggle"
+          aria-label={`${t(branch.collapsed ? "Развернуть дочерние чаты" : "Свернуть дочерние чаты")}: ${thread.title || thread.titleFallback || thread.id}`}
+          aria-expanded={!branch.collapsed}
+          aria-controls={branch.controls}
+          draggable={false}
+          onClick={(event) => {
+            event.stopPropagation();
+            branch.onToggle();
+          }}
+        >
+          <Icon name={branch.collapsed ? "ChevronRight" : "ChevronDown"} />
+          <span className="pf-thread-count" aria-hidden="true">
+            {branch.count}
+          </span>
+        </button>
+      )}
+      <ThreadStatusIndicator thread={branch?.statusThread ?? thread} />
       {editing ? (
         <Input
           ref={inputRef}
@@ -1844,7 +1878,8 @@ function ThreadRow({
               beginRename();
             }}
             className={
-              "pf-thread-title" + (thread.isUnread ? " pf-unread" : "")
+              "pf-thread-title" +
+              (thread.isUnread || branch?.unread ? " pf-unread" : "")
             }
           >
             {thread.title || thread.titleFallback}
@@ -2245,6 +2280,44 @@ function Tree(props: PluginThreadListProps) {
     }).catch((e) => alert(String(e)));
   };
   const { threads, projects, status } = experimental_useSidebarThreads();
+  const [threadCollapse, setThreadCollapse] = useState<
+    Record<string, CollapseRecord>
+  >(() => {
+    try {
+      return parseCollapseState(localStorage.getItem(THREAD_COLLAPSE_KEY));
+    } catch {
+      return {};
+    }
+  });
+  const threadParentsKey = threads
+    .map(
+      (thread) =>
+        `${thread.id}:${thread.parentThreadId ?? ""}:${thread.isArchived}`,
+    )
+    .join("|");
+  useEffect(() => {
+    const ancestors = threadAncestors(threads, props.activeThreadId);
+    if (!ancestors.length) return;
+    setThreadCollapse((old) => {
+      if (ancestors.every((id) => old[id]?.collapsed === false)) return old;
+      const next = { ...old };
+      for (const id of ancestors)
+        next[id] = { collapsed: false, at: Date.now() };
+      try {
+        localStorage.setItem(THREAD_COLLAPSE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, [props.activeThreadId, threadParentsKey]);
+  const toggleThread = (id: string, collapsed: boolean) =>
+    setThreadCollapse((old) => {
+      const next = { ...old, [id]: { collapsed: !collapsed, at: Date.now() } };
+      try {
+        localStorage.setItem(THREAD_COLLAPSE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+
   const environmentKey = threads.map((t) => t.environment?.id ?? "").join("|");
   useEffect(refresh, [environmentKey, refresh]);
   const sdk = useSdk();
@@ -2479,11 +2552,18 @@ function Tree(props: PluginThreadListProps) {
     sort = listSettings.sort,
     limit = listSettings.limit,
   ) => {
-    const sorted = sortChats(ts, sort, language);
+    const forest = buildThreadForest(sortChats(ts, sort, language));
+    const branches = new Map(forest.map((node) => [node.thread.id, node]));
+    const sorted = sortChats(
+      forest.map((node) => node.summary),
+      sort,
+      language,
+    );
+    const ancestors = threadAncestors(ts, props.activeThreadId);
     const listOpts = {
       limit,
       hideIdleMs: listSettings.hideIdleHours * 60 * 60 * 1000,
-      activeThreadId: props.activeThreadId,
+      activeThreadId: ancestors.at(-1) ?? props.activeThreadId,
     };
     const shown = visibleChats(sorted, {
       ...listOpts,
@@ -2492,12 +2572,26 @@ function Tree(props: PluginThreadListProps) {
     const hasHidden =
       visibleChats(sorted, { ...listOpts, expanded: false }).length <
       sorted.length;
-    return (
-      <>
-        {shown.map((thread) => (
+    const renderBranch = (node: ThreadBranch): React.ReactNode => {
+      const thread = node.thread;
+      const collapsed = threadCollapse[thread.id]?.collapsed !== false;
+      const controls = `pf-thread-children-${thread.id}`;
+      return (
+        <div
+          key={thread.id}
+          className="pf-thread-branch"
+          data-thread-branch={thread.id}
+        >
           <ThreadRow
-            key={thread.id}
             thread={thread}
+            branch={{
+              count: node.descendants,
+              collapsed,
+              controls,
+              statusThread: node.statusThread,
+              unread: node.summary.isUnread,
+              onToggle: () => toggleThread(thread.id, collapsed),
+            }}
             active={props.activeThreadId}
             onNavigate={props.onNavigate}
             onMove={(chat) => {
@@ -2518,7 +2612,22 @@ function Tree(props: PluginThreadListProps) {
               }
             }}
           />
-        ))}
+          {!collapsed && node.children.length > 0 && (
+            <div
+              id={controls}
+              className="pf-thread-children"
+              role="group"
+              aria-label={`${t("Дочерние чаты")}: ${thread.title || thread.titleFallback || thread.id}`}
+            >
+              {node.children.map(renderBranch)}
+            </div>
+          )}
+        </div>
+      );
+    };
+    return (
+      <>
+        {shown.map((thread) => renderBranch(branches.get(thread.id)!))}
         {hasHidden && (
           <button
             className="pf-show-more"

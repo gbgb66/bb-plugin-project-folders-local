@@ -443,5 +443,8 @@
   "Скрыть плагины": "Masquer les plugins",
   "Другие плагины": "Autres plugins",
   "Настроить меню": "Personnaliser le menu",
-  "Сворачиваемые плагины": "Plugins repliables"
+  "Сворачиваемые плагины": "Plugins repliables",
+  "Развернуть дочерние чаты": "Développer les discussions enfants",
+  "Свернуть дочерние чаты": "Réduire les discussions enfants",
+  "Дочерние чаты": "Discussions enfants"
 }

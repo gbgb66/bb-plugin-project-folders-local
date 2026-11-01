@@ -63,6 +63,17 @@ What a new chat starts with can be pinned per place: RPC `execution_read` / `exe
 The plugin never overrides the composer: the resolved values are passed to `experimental_NewThreadComposer` as `default*` seeds, so the user's own pickers still decide that chat. Do not "enforce" them in `spawn`.
 Agents belong to the optional CLI Agents plugin (`bb.sdk.plugins.callRpc`, pluginId `cli-agents`, methods `catalog`, `pending`, `select`, `clearPending`); only claude-code, codex and acp-opencode have them. `spawn` binds a pinned agent by appending CLI Agents' `[cli-agents-selection:<token>]` marker as an agent-only part of the first message, which ties it to that one chat, then clears the project-wide pending choice. A pending choice made by the user in the composer wins and the plugin stays out. A pinned agent that cannot be applied fails the spawn with a message naming the place; a composer switched to a CLI without agents is not a failure.
 
+## Nested chats
+
+The sidebar nests children by parentThreadId within the same project/section.
+New branches are collapsed; the arrow and descendant count expand them.
+State persists per browser in project-folders:collapsed-threads. Opening a child
+reveals its ancestors; explicit collapse remains possible. Family activity and
+unread state keep the parent visible. Missing/archived parents or cross-section
+filing leave children visible in their own section. Cycles cannot hide chats.
+Use project-folders-local/tree as sidebar.threadListProvider for this behavior.
+No database migration or new thread ownership is introduced.
+
 ## Preferences and appearance
 
 The fork includes graphic god avatars: bold SVG symbols that remain clear at 24px. List IDs with `bb project-folders avatars --json`: `zeus`, `neptune`, `hermes`, `athena`, `hephaestus`, `prometheus`. Use `bb project-folders project-avatar <project-id> <avatar-id> --json` to replace a project's folder icon; `-` restores inherited appearance. RPC `project_avatar_set` takes `{projectId,avatarId:string|null}`. The operation preserves other item appearance fields and project/group metadata. Avatars are bundled SVGs selected by the finite `avatar:<id>` token, persisted in `item_styles` and backups. Both the sidebar and management tree use the same portraits. They are also available in the existing Appearance icon picker. No arbitrary remote image URL is accepted.
