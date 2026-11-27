@@ -5059,10 +5059,10 @@ export default definePluginApp((app) => {
     description: t("Показать плагины"),
     component: CompactSidebarNavigation,
   });
-  app.slots.experimental_threadHeaderAction({
-    id: "section-label",
-    title: "Section location",
-    component: ThreadSectionLabel,
+  app.composer.customize({
+    id: "thread-section-label",
+    scopes: ["thread"],
+    banners: [{ id: "section-label", chrome: "bare", component: ThreadSectionLabel }],
   });
   app.slots.experimental_threadList({
     id: "tree",

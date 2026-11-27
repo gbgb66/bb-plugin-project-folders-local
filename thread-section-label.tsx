@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   useRpc,
   useRealtime,
-  type PluginThreadHeaderActionProps,
+  useComposer,
 } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
 
@@ -19,9 +19,12 @@ function paintedText(section: SectionLabel, compact: boolean): string {
 
 // Per-pane ownership keeps split conversations independent. Only the existing
 // project label is decorated; no extra control or workspace mutation is added.
-export function ThreadSectionLabel({
-  threadId,
-}: PluginThreadHeaderActionProps) {
+export function ThreadSectionLabel() {
+  const { scope } = useComposer();
+  return scope.kind === "thread" ? <ThreadSectionLabelForThread threadId={scope.threadId} /> : null;
+}
+
+function ThreadSectionLabelForThread({ threadId }: { threadId: string }) {
   const marker = useRef<HTMLSpanElement>(null);
   const rpc = useRpc<typeof rpcContract>();
   const [section, setSection] = useState<SectionLabel | null>(null);

@@ -1,5 +1,18 @@
 # Our releases
 
+## 0.7.3 — 2026-11-27
+
+- BB 0.50.1 / SDK 0.6.157 compatibility: the supported BB range now covers
+  0.49.x and 0.50.x, so the plugin loads again after the BB 0.50.1 update.
+- Repinned `@get-bb/plugin-sdk` to 0.6.157 and rebuilt the server, app and
+  host bundles; the sidebar tree, groups, god icons and chat rows are back.
+- No database migration: groups, sections, avatars and chats stay in place.
+
+## 0.7.2 — 2026-11-16
+
+- BB 0.49.0 / SDK 0.6.132 compatibility: the retired thread-header slot is
+  replaced by a thread-scoped composer banner with the section label.
+
 ## 0.7.1 — 2026-11-02
 
 - Child chats now nest under their parent within the same project section.
