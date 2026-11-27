@@ -59,3 +59,20 @@ See [MAINTENANCE.md](MAINTENANCE.md) for independent maintenance and rollback.
 - Live state: the Olympus group, member projects, sections and chat IDs are
   retained. No database migration was added.
 - Backup: /Users/iv/.bb/thread-storage/thr_5qwvcedrf5/pf-repair/data-before-0.50.1.db.
+
+## Open-ended compatibility ranges — 2026-11-27
+
+- Local version: 0.7.4. BB: 0.50.1. SDK: 0.6.157.
+- Cause: the closed ranges `>=0.49.0 <0.50.0` and `>=0.6.132 <0.7.0` made
+  every BB or SDK update disable the plugin until it was repaired by hand.
+  Every other local plugin in this BB already uses open ranges
+  (`bb>=0.45`, `bbPluginSdk>=0.6.15`).
+- Change: `engines.bb` is `>=0.49.0` and `engines.bbPluginSdk` is
+  `>=0.6.157`, with no upper bound. BB keeps retired APIs working for
+  installed plugins, so a future update loads the plugin instead of
+  refusing it.
+- Consequence: BB updates no longer block the plugin, but a future BB that
+  retires an API this plugin uses needs a repair. `bb plugin types` repins
+  the SDK, `npm run check` validates the build, and the sidebar tree in a
+  live BB shows whether the tree still loads.
+- No source change, no database migration.

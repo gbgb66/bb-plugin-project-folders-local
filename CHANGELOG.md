@@ -1,5 +1,13 @@
 # Our releases
 
+## 0.7.4 — 2026-11-27
+
+- Open-ended compatibility ranges: `engines.bb` is now `>=0.49.0` and
+  `engines.bbPluginSdk` is `>=0.6.157`, without an upper bound. A BB update
+  no longer disables the plugin by itself; BB keeps retired APIs working for
+  installed plugins.
+- Same tree, groups, god icons and chats: no database migration.
+
 ## 0.7.3 — 2026-11-27
 
 - BB 0.50.1 / SDK 0.6.157 compatibility: the supported BB range now covers
